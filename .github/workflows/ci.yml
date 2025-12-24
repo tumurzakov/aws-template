@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  id-token: write  # Required for OIDC
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install ruff mypy
+      - name: Lint Python code
+        run: |
+          ruff check shared/ services/
+      - name: Type check
+        run: |
+          mypy shared/ services/ --ignore-missing-imports
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: hashicorp/setup-terraform@v2
+      - name: Terraform Init
+        working-directory: infra/envs/dev
+        run: terraform init
+      - name: Terraform Validate
+        working-directory: infra/envs/dev
+        run: terraform validate
+
+  # Optional: Deploy job (requires OIDC role setup)
+  # deploy:
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main'
+  #   steps:
+  #     - uses: actions/checkout@v3
+  #     - uses: hashicorp/setup-terraform@v2
+  #     - name: Configure AWS credentials
+  #       uses: aws-actions/configure-aws-credentials@v2
+  #       with:
+  #         role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+  #         aws-region: eu-central-1
+  #     - name: Terraform Apply
+  #       working-directory: infra/envs/dev
+  #       run: terraform apply -auto-approve
+

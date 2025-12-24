@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Invoice Issued Event",
+  "description": "Event emitted when an invoice is issued",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique event ID"
+    },
+    "source": {
+      "type": "string",
+      "const": "billing.service"
+    },
+    "detail-type": {
+      "type": "string",
+      "const": "billing.invoice_issued"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "detail": {
+      "type": "object",
+      "properties": {
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["invoice_id", "user_id", "amount", "currency", "issued_at"]
+    }
+  },
+  "required": ["version", "id", "source", "detail-type", "time", "detail"]
+}
+

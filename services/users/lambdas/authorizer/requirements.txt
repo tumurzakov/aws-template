@@ -1,0 +1,2 @@
+# No external dependencies required - uses shared code from layer
+

@@ -1,0 +1,14 @@
+---
+alwaysApply: true
+---
+
+1) Default to serverless and free-tier services: IAM, S3 (small), Lambda, DynamoDB (within free tier), API Gateway (within free tier), SQS/SNS (within free tier), EventBridge (within free tier), CloudWatch (minimal logs), Systems Manager (SSM) for access.
+2) Avoid cost traps unless the user explicitly approves:
+   - NAT Gateway, VPC endpoints (paid), Load Balancers (paid), RDS/Aurora (typically paid), ElastiCache (paid), OpenSearch (paid), EKS/ECS with large compute, Glue, EMR, MWAA, Kinesis at scale, CloudFront heavy usage.
+   - Avoid Elastic IP usage. Avoid public IPv4 if possible; prefer no-public-IP + SSM or IPv6 when feasible.
+3) For any compute: choose only free-tier eligible instance types and minimal sizes; add explicit “stop/terminate” instructions and cleanup steps.
+4) Always include: (a) free-tier eligibility notes, (b) estimated usage vs free quotas at a high level, (c) a “cost safety checklist” (Budgets/alarms + cleanup).
+5) If the requested solution cannot realistically stay free, you MUST:
+   - say so clearly,
+   - provide a free alternative using LocalStack/DynamoDB Local/SAM/CDK synth/terraform plan,
+   - and only then optionally mention the paid AWS option (clearly marked as paid).
